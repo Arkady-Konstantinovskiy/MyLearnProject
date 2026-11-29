@@ -43,4 +43,71 @@
         tools:listitem="@layout/film_item"
         />
 
+    <!-- Иконки для анимации (добавляем в самый низ файла, чтобы они были поверх контента) -->
+    <ImageView
+        android:id="@+id/iconAnim1"
+        android:layout_width="32dp"
+        android:layout_height="32dp"
+        android:layout_gravity="bottom|center"
+        android:layout_marginStart="40dp"
+        android:layout_marginBottom="40dp"
+        android:elevation="16dp"
+        android:alpha="0"
+        android:scaleX="0"
+        android:scaleY="0"
+        android:src="@drawable/ic_round_favorite" />
+
+    <ImageView
+        android:id="@+id/iconAnim2"
+        android:layout_width="32dp"
+        android:layout_height="32dp"
+        android:layout_gravity="bottom|center"
+        android:layout_marginStart="40dp"
+        android:layout_marginBottom="40dp"
+        android:elevation="16dp"
+        android:alpha="0"
+        android:scaleX="0"
+        android:scaleY="0"
+        android:src="@drawable/ic_round_unfavorite" />
+
+    <ImageView
+        android:id="@+id/iconAnim3"
+        android:layout_width="32dp"
+        android:layout_height="32dp"
+        android:layout_gravity="bottom|center"
+        android:layout_marginStart="40dp"
+        android:layout_marginBottom="40dp"
+        android:elevation="16dp"
+        android:alpha="0"
+        android:scaleX="0"
+        android:scaleY="0"
+        android:src="@drawable/ic_round_favorite" />
+
+    <ImageView
+        android:id="@+id/iconAnim4"
+        android:layout_width="32dp"
+        android:layout_height="32dp"
+        android:layout_gravity="bottom|center"
+        android:layout_marginStart="40dp"
+        android:layout_marginBottom="40dp"
+        android:elevation="16dp"
+        android:alpha="0"
+        android:scaleX="0"
+        android:scaleY="0"
+        android:src="@drawable/ic_round_unfavorite" />
+
+    <ImageView
+        android:id="@+id/iconAnim5"
+        android:layout_width="32dp"
+        android:layout_height="32dp"
+        android:layout_gravity="bottom|center"
+        android:layout_marginStart="40dp"
+        android:layout_marginBottom="40dp"
+        android:elevation="16dp"
+        android:alpha="0"
+        android:scaleX="0"
+        android:scaleY="0"
+        android:src="@drawable/ic_round_favorite" />
+
+
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

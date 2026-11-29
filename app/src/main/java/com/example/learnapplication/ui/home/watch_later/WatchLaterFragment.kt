@@ -16,6 +16,12 @@ import com.example.learnapplication.MainActivity
 import com.example.learnapplication.R
 import com.example.learnapplication.TopSpacingItemDecoration
 import com.example.learnapplication.databinding.FragmentWatchLaterBinding
+import android.animation.Animator
+import android.animation.ValueAnimator
+import android.graphics.drawable.Animatable
+import android.animation.AnimatorListenerAdapter
+import androidx.core.view.doOnLayout
+import kotlin.math.hypot
 
 class WatchLaterFragment : Fragment() {
     private var _binding: FragmentWatchLaterBinding? = null
@@ -37,7 +43,10 @@ class WatchLaterFragment : Fragment() {
         initRecyckler()
         setupSearch() // Вызываем метод настройки поиска
         initMenuBtn()
-
+        // Ждем, пока layout получит реальные размеры width и height
+        binding.rootCircularLayout.doOnLayout {
+            watchLaterAnimation()
+        }
     }
 
     override fun onDestroyView() {
@@ -81,7 +90,6 @@ class WatchLaterFragment : Fragment() {
                         // 2. Просим адаптер перерисовать весь список (в WatchLater остаются только watchLater=true)
                         val watchLaterOnly = FilmListRecyclerAdapter.filmsDataBase.filter { it.watchLater }
                         filmsAdapter.updateList(watchLaterOnly)
-
                     }
 
                 })
@@ -159,4 +167,59 @@ class WatchLaterFragment : Fragment() {
             }
         }
     }
+
+//    private fun applyTrueCircularReveal() {
+//        // Находим наш кастомный CircularLayout по ID
+//        val circularLayout = binding.rootCircularLayout
+//
+//        circularLayout.post {
+//            val width = circularLayout.width.toFloat()
+//            val height = circularLayout.height.toFloat()
+//
+//            // Вычисляем расстояние от центра до самого дальнего угла
+//            // Чтобы круг полностью перекрыл экран
+//            val maxRadius = Math.hypot(width.toDouble(), height.toDouble()).toFloat()
+//
+//            val animator = android.animation.ValueAnimator.ofFloat(0f, maxRadius)
+//            animator.duration = 500
+//            animator.addUpdateListener { animation ->
+//                circularLayout.setReveal(animation.animatedValue as Float)
+//            }
+//            animator.start()
+//        }
+//    }
+
+    private fun watchLaterAnimation() {
+        val circularLayout = binding.rootCircularLayout
+        val watchImageView = binding.watchAnimation
+        val avd = watchImageView.drawable
+
+        // Используем половину ширины и высоты, так как круг растет из центра
+        val maxRadius = hypot(circularLayout.width / 2.0, circularLayout.height / 2.0).toFloat()
+
+        val radiusAnimator = ValueAnimator.ofFloat(0f, maxRadius).apply {
+            duration = 500
+            addUpdateListener { animation ->
+                circularLayout.setReveal(animation.animatedValue as Float)
+            }
+            addListener(object : AnimatorListenerAdapter() {
+                override fun onAnimationStart(animation: Animator) {
+                    (avd as? Animatable)?.start()
+                }
+
+                override fun onAnimationEnd(animation: Animator) {
+                    circularLayout.disableReveal() // Отключаем обрезку после завершения
+                    watchImageView.animate()
+                        .alpha(0f)
+                        .setDuration(100)
+                        .withEndAction { watchImageView.visibility = View.GONE }
+                        .start()
+                }
+            })
+        }
+
+        radiusAnimator.start()
+    }
+
+
 }

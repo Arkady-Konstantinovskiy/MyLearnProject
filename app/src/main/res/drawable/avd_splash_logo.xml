@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/ic_splash_screen_animation">
+
+    <target
+        android:name="hourglass_group"
+        android:animation="@animator/rotate_avd_splash_screen" />
+
+    <target
+        android:name="sand_stream"
+        android:animation="@animator/anim_sand_stream" />
+
+    <target
+        android:name="sand_top_group"
+        android:animation="@animator/anim_sand_top" />
+
+    <target
+        android:name="sand_bottom_group"
+        android:animation="@animator/anim_sand_bottom" />
+</animated-vector>
+
+
