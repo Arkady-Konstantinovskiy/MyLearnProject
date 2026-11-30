@@ -1,0 +1,39 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="60dp"
+    android:height="60dp"
+
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+
+    <!-- 1. Циферблат (Круг) -->
+    <path android:fillColor="?attr/backgroundColor" android:pathData="M 12 3 C 16.968 3 21 7.053 21 12 C 21 16.947 16.968 21 12 21 C 7.032 21 3 16.947 3 12 C 3 7.053 7.032 3 12 3 Z"/>
+    <path android:fillColor="?attr/colorPrimary" android:pathData="M11.99,2C6.47,2 2,6.48 2,12s4.47,10 9.99,10C17.52,22 22,17.52 22,12S17.52,2 11.99,2zM12,20c-4.42,0 -8,-3.58 -8,-8s3.58,-8 8,-8 8,3.58 8,8 -3.58,8 -8,8z"/>
+    <path android:fillColor="?attr/colorPrimary" android:pathData="M 12 11 C 12.552 11 13 11.45 13 12 C 13 12.55 12.552 13 12 13 C 11.448 13 11 12.55 11 12 C 11 11.45 11.448 11 12 11 Z"/>
+
+    <!-- 2. Группа для часовой стрелки -->
+    <!-- pivotX/Y должны быть в центре viewport (12, 12) -->
+    <group
+        android:name="group_hour"
+        android:pivotX="12"
+        android:pivotY="12">
+        <path
+            android:fillColor="?attr/colorPrimary"
+            android:pathData="M 11 7 L 13 7 L 13 12 L 11 12 Z"/>
+        <path
+            android:fillColor="?attr/colorPrimary"
+            android:pathData="M 12 6 C 12.552 6 13 6.45 13 7 C 13 7.55 12.552 8 12 8 C 11.448 8 11 7.55 11 7 C 11 6.45 11.448 6 12 6 Z"/>
+    </group>
+
+    <!-- 3. Группа для минутной стрелки -->
+    <group
+        android:name="group_minute"
+        android:pivotX="12"
+        android:pivotY="12">
+        <path
+            android:fillColor="?attr/colorPrimary"
+            android:pathData="M 11 5.436 L 13 5.436 L 13 12 L 11 12 Z"/>
+        <path
+            android:fillColor="?attr/colorPrimary"
+            android:pathData="M 12 4.436 C 12.552 4.436 13 4.887 13 5.436 C 13 5.986 12.552 6.436 12 6.436 C 11.448 6.436 11 5.986 11 5.436 C 11 4.887 11.448 4.436 12 4.436 Z"/>
+    </group>
+</vector>

@@ -6,7 +6,8 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="?attr/backgroundColor"
-    tools:context=".ui.home.HomeFragment">
+    tools:context=".ui.home.HomeFragment"
+    android:transitionGroup="false" >
 
     <!-- 1. AppBarLayout управляет поведением сворачивания -->
     <com.google.android.material.appbar.AppBarLayout
@@ -41,7 +42,8 @@
             android:layout_height="wrap_content"
             android:background="@drawable/corner_background"
             app:layout_scrollFlags="scroll|enterAlways|snap"
-            app:layout_constraintTop_toBottomOf="@id/toolbar_home">
+            app:layout_constraintTop_toBottomOf="@id/toolbar_home"
+            android:visibility="invisible">
 
             <androidx.cardview.widget.CardView
                 android:id="@+id/top_container"
@@ -117,6 +119,9 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         app:layout_behavior="@string/appbar_scrolling_view_behavior"
-        tools:listitem="@layout/film_item" />
+        tools:listitem="@layout/film_item"
+        android:transitionGroup="false"
+        android:visibility="invisible"
+        />
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>
