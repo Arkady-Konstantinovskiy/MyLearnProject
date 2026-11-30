@@ -4,7 +4,7 @@
 
     <target
         android:name="hourglass_group"
-        android:animation="@animator/rotate_avd_splash_screen" />
+        android:animation="@animator/anim_rotate_splash_screen" />
 
     <target
         android:name="sand_stream"
