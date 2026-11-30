@@ -5,6 +5,7 @@ import android.text.Editable
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.animation.DecelerateInterpolator
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.fragment.app.Fragment
@@ -16,6 +17,7 @@ import com.example.learnapplication.MainActivity
 import com.example.learnapplication.R
 import com.example.learnapplication.TopSpacingItemDecoration
 import com.example.learnapplication.databinding.FragmentFavoritesBinding
+
 
 class FavoritesFragment : Fragment() {
     private var _binding: FragmentFavoritesBinding? = null
@@ -37,6 +39,17 @@ class FavoritesFragment : Fragment() {
         initRecyckler()
         setupSearch() // Вызываем метод настройки поиска
         initMenuBtn()
+        val icons = listOf(
+            binding.iconAnim1,
+            binding.iconAnim2,
+            binding.iconAnim3,
+            binding.iconAnim4,
+            binding.iconAnim5
+        )
+        // Запускаем после того, как разметка отрисуется
+        view.post {
+            favoriteAnimation(icons)
+        }
 
     }
 
@@ -156,6 +169,35 @@ class FavoritesFragment : Fragment() {
                 }
                 else -> false
             }
+        }
+    }
+
+    private fun favoriteAnimation(icons: List<View>) {
+        icons.forEachIndexed { index, icon ->
+            // Базовое направление: вправо (по X) и вверх (отрицательный Y)
+            // Добавляем случайный разброс для естественности
+            val targetX = 0f + (-200..200).random()
+            val targetY = -600f + (-300..300).random()
+            val randomRotation = (-90..90).random().toFloat()
+
+            icon.animate()
+                .translationX(targetX)
+                .translationY(targetY)
+                .rotation(randomRotation)
+                .scaleX(1f)
+                .scaleY(1f)
+                .alpha(1f)
+                .setDuration(600L) // Длительность полета в мс
+                .setStartDelay(index * 60L) // Небольшая задержка между вылетом иконок
+                .setInterpolator(DecelerateInterpolator()) // Плавное замедление в конце
+                .withEndAction {
+                    // Опционально: плавное исчезновение после приземления
+                    icon.animate()
+                        .alpha(0f)
+                        .setDuration(200L)
+                        .start()
+                }
+                .start()
         }
     }
 

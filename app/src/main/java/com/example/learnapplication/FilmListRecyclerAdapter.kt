@@ -2,6 +2,7 @@ package com.example.learnapplication
 
 import android.view.LayoutInflater
 import android.view.ViewGroup
+import androidx.core.view.OneShotPreDrawListener
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
 //import kotlinx.android.synthetic.main.film_item.view.*

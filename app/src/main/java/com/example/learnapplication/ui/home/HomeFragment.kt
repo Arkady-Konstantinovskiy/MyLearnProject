@@ -1,33 +1,28 @@
 package com.example.learnapplication.ui.home
 
-import android.content.DialogInterface.OnClickListener
 import android.os.Bundle
 import android.text.Editable
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.Button
-import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatDelegate
-import androidx.cardview.widget.CardView
 import androidx.fragment.app.Fragment
-import androidx.lifecycle.ViewModelProvider
 import com.example.learnapplication.Film
-import androidx.lifecycle.viewModelScope
 import androidx.navigation.findNavController
-import androidx.navigation.fragment.NavHostFragment
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.learnapplication.FilmListRecyclerAdapter
 import com.example.learnapplication.MainActivity
 import com.example.learnapplication.R
 import com.example.learnapplication.TopSpacingItemDecoration
 import com.example.learnapplication.databinding.FragmentHomeBinding
-import androidx.core.widget.doOnTextChanged
-import androidx.navigation.ui.setupWithNavController
-import com.example.learnapplication.ui.details.DetailsFragment
-import com.google.android.material.bottomnavigation.BottomNavigationView
-import com.google.android.material.snackbar.Snackbar
+import android.view.Gravity
+import androidx.core.view.doOnPreDraw
+import androidx.transition.TransitionManager
+import androidx.interpolator.view.animation.FastOutSlowInInterpolator
+import androidx.recyclerview.widget.RecyclerView
+import androidx.transition.Slide
+import androidx.transition.TransitionSet
 
 class HomeFragment : Fragment() {
 
@@ -53,6 +48,13 @@ class HomeFragment : Fragment() {
         initRecyckler()
         setupSearch() // Вызываем метод настройки поиска
         initMenuBtn()
+        // Ждем, пока макет измерится перед первым кадром
+        view.doOnPreDraw {
+            startHomeAnimation(binding.mainRecycler.rootView as ViewGroup,
+                                binding.mainRecycler,
+                                binding.topHolder)
+        }
+
 
     }
 
@@ -61,30 +63,6 @@ class HomeFragment : Fragment() {
         _binding = null
     }
 
-//    private fun setupSearch() {
-//        // 1. Находим нашу поисковую строку
-//        val searchEditText = binding.searchTextEditText
-//
-//        // 2. Устанавливаем слушатель изменений текста
-//        searchEditText.doOnTextChanged { text, _, _, _ ->
-//            val query = text.toString().trim() // Получаем текст и удаляем пробелы по краям
-//
-//            // 3. Фильтруем список
-//            val filteredList = if (query.isEmpty()) {
-//                // Если строка поиска пустая — показываем весь список
-//                FilmListRecyclerAdapter.filmsDataBase
-//            } else {
-//                // Если есть текст — фильтруем по названию (регистронезависимо)
-//                FilmListRecyclerAdapter.filmsDataBase.filter { film ->
-//                    film.title.contains(query, ignoreCase = true)
-//                }
-//            }
-//
-//            // 4. Обновляем адаптер отфильтрованным списком
-//            // Благодаря вашему DiffUtil, это будет выглядеть плавно
-//            filmsAdapter.updateList(filteredList)
-//        }
-//    }
     private fun setupSearch() {
         // 1. Находим нашу поисковую строку
         val searchEditText = binding.searchEditTextHome
@@ -120,6 +98,7 @@ class HomeFragment : Fragment() {
 
                 // Отправляем полученный список в адаптер
                 filmsAdapter.updateList(filteredList)
+
             }
 
             // 3. Вызывается ПОСЛЕ того, как текст изменился
@@ -195,5 +174,36 @@ class HomeFragment : Fragment() {
         //Кладем нашу БД в RV
         filmsAdapter.updateList(FilmListRecyclerAdapter.filmsDataBase)
     }
+
+    private fun startHomeAnimation(
+        container: ViewGroup,
+        viewFromBottom: RecyclerView, // Появится снизу вверх
+        viewFromTop: View     // Появится сверху вниз
+    ) {
+        // 1. Анимация выезда снизу вверх (начальная точка — BOTTOM)
+        val slideFromBottom = Slide(Gravity.BOTTOM).apply {
+            addTarget(viewFromBottom)
+        }
+
+        // 2. Анимация сверху вниз (начальная точка — TOP)
+        val slideFromTop = Slide(Gravity.TOP).apply {
+            addTarget(viewFromTop)
+        }
+
+        // 3. Объединяем обе анимации в один набор
+        val transitionSet = TransitionSet().apply {
+            addTransition(slideFromBottom)
+            addTransition(slideFromTop)
+            duration = 500 // Длительность в миллисекундах
+            interpolator = FastOutSlowInInterpolator() // Плавное замедление в конце
+        }
+
+        // Запускаем отслеживание изменений внутри контейнера
+        TransitionManager.beginDelayedTransition(container, transitionSet)
+
+        binding.topHolder.visibility = View.VISIBLE
+        binding.mainRecycler.visibility = View.VISIBLE
+    }
+
 }
 
