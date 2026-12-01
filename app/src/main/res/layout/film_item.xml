@@ -23,6 +23,15 @@
             app:layout_constraintTop_toTopOf="parent"
             tools:src="@tools:sample/avatars" />
 
+        <com.example.learnapplication.RatingDonutView
+            android:id="@+id/rating_donut"
+            android:layout_width="42dp"
+            android:layout_height="42dp"
+            app:stroke="8"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            />
+
         <TextView
             android:id="@+id/title"
             android:layout_width="0dp"
@@ -65,8 +74,8 @@
                 android:layout_width="0dp"
                 style="@style/Widget.Material3.Button.IconButton.Filled"
                 android:layout_height="wrap_content"
-                android:layout_gravity="center"
-                android:layout_weight="33"
+                android:layout_gravity="start"
+                android:layout_weight="10"
                 app:srcCompat="@drawable/ic_round_share"
                 />
 
@@ -75,7 +84,7 @@
                 android:layout_width="0dp"
                 style="@style/Widget.Material3.Button.IconButton.Filled"
                 android:layout_height="wrap_content"
-                android:layout_weight="33"
+                android:layout_weight="10"
                 android:verticalScrollbarPosition="right"
                 app:srcCompat="@drawable/ic_round_unpressed_watch_later"
                 />
@@ -85,8 +94,8 @@
                 android:layout_width="0dp"
                 style="@style/Widget.Material3.Button.IconButton.Filled"
                 android:layout_height="wrap_content"
-                android:layout_gravity="start"
-                android:layout_weight="33"
+                android:layout_gravity="end"
+                android:layout_weight="10"
                 app:srcCompat="@drawable/ic_round_unfavorite"
                 />
         </LinearLayout>
