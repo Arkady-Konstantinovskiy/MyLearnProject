@@ -15,6 +15,7 @@ class FilmViewHolder (itemView: View,
     private val description = filmItemBinding.description
     private val rvBtnFavorite = filmItemBinding.rvBtnFavorite
     private val rvBtnWatchLater = filmItemBinding.rvBtnWatchLater
+    private var ratingDonutView = filmItemBinding.ratingDonut
 
 
     //В этом методе кладем данные из film в наши view
@@ -25,6 +26,8 @@ class FilmViewHolder (itemView: View,
         poster.setImageResource(film.poster)
         //Устанавливаем описание
         description.text = film.description
+        //Устанавливаем рейтинг
+        ratingDonutView.setProgress(film.rating)
 
         val favoriteIcon = if (film.favorite) R.drawable.ic_round_favorite else R.drawable.ic_round_unfavorite
         rvBtnFavorite.setImageResource(favoriteIcon)

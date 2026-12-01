@@ -23,6 +23,15 @@
             app:layout_constraintTop_toTopOf="parent"
             tools:src="@tools:sample/avatars" />
 
+        <com.example.learnapplication.RatingDonutView
+            android:id="@+id/rating_donut"
+            android:layout_width="42dp"
+            android:layout_height="42dp"
+            app:stroke="8"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            />
+
         <TextView
             android:id="@+id/title"
             android:layout_width="0dp"
@@ -32,8 +41,8 @@
             android:textAppearance="@style/TextAppearance.AppCompat.Headline"
             android:textColor="?attr/android:textColorPrimary"
             app:layout_constraintLeft_toRightOf="@+id/poster"
-            app:layout_constraintRight_toRightOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintStart_toEndOf="@+id/poster"
+            app:layout_constraintEnd_toStartOf="@id/rating_donut"
             tools:text="Title" />
 
         <TextView
@@ -41,7 +50,7 @@
             android:layout_width="0dp"
             android:layout_height="0dp"
             android:paddingStart="8dp"
-            android:paddingTop="4dp"
+            android:paddingTop="8dp"
             android:textColor="?attr/android:textColor"
             app:layout_constraintBottom_toTopOf="@id/rv_btn_holder"
             app:layout_constraintLeft_toRightOf="@+id/poster"
