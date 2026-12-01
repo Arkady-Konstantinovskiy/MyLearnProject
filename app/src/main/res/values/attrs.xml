@@ -4,4 +4,8 @@
     <attr name="colorButtonUnpressed" format="color" />
     <attr name="colorButtonMenu" format="color" />
     <attr name="colorCornerBackground" format="color" />
+    <declare-styleable name="RatingDonutView">
+        <attr name="progress" format="integer" />
+        <attr name="stroke" format="float" />
+    </declare-styleable>
 </resources>
