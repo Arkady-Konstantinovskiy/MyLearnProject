@@ -30,7 +30,7 @@
         app:startDestination="@id/nav_watch_later">
         <fragment
             android:id="@+id/nav_watch_later"
-            android:name="com.example.learnapplication.ui.home.watch_later.WatchLaterFragment"
+            android:name="com.example.learnapplication.ui.watch_later.WatchLaterFragment"
             android:label="@string/menu_watch_later_title"
             tools:layout="@layout/fragment_home">
             <action
@@ -49,7 +49,7 @@
         app:startDestination="@id/nav_favorites">
         <fragment
             android:id="@+id/nav_favorites"
-            android:name="com.example.learnapplication.ui.home.favorites.FavoritesFragment"
+            android:name="com.example.learnapplication.ui.favorites.FavoritesFragment"
             android:label="@string/menu_favorites_title"
             tools:layout="@layout/fragment_favorites">
             <action

@@ -1,7 +1,8 @@
-package com.example.learnapplication.ui.home.favorites
+package com.example.learnapplication.ui.favorites
 
 import android.os.Bundle
 import android.text.Editable
+import android.text.TextWatcher
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -11,26 +12,42 @@ import androidx.appcompat.app.AppCompatDelegate
 import androidx.fragment.app.Fragment
 import androidx.navigation.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
-import com.example.learnapplication.Film
-import com.example.learnapplication.FilmListRecyclerAdapter
+import com.example.learnapplication.domain.Film
+import com.example.learnapplication.ui.rv_adapters.FilmListRecyclerAdapter
 import com.example.learnapplication.MainActivity
 import com.example.learnapplication.R
-import com.example.learnapplication.TopSpacingItemDecoration
+import com.example.learnapplication.ui.rv_adapters.TopSpacingItemDecoration
 import com.example.learnapplication.databinding.FragmentFavoritesBinding
+import com.example.learnapplication.domain.Interactor
+import com.example.learnapplication.data.MainRepository
+import androidx.lifecycle.ViewModelProvider
+import com.example.learnapplication.ui.ViewModelFactory
 
 
 class FavoritesFragment : Fragment() {
     private var _binding: FragmentFavoritesBinding? = null
     private val binding get() = _binding!!
+    private lateinit var viewModel: FavoritesViewModel
     private lateinit var filmsAdapter: FilmListRecyclerAdapter
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+
+        // Инициализируем зависимости (в реальных проектах это делает Hilt/Koin)
+        val repo = MainRepository.instance
+        val interactor = Interactor(repo)
+
+        // Инициализируем ViewModel через фабрику
+        val factory = ViewModelFactory(interactor)
+        viewModel = ViewModelProvider(this, factory)[FavoritesViewModel::class.java]
+    }
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View {
         _binding = FragmentFavoritesBinding.inflate(inflater, container, false)
-        val root: View = binding.root
-        return root
+        return binding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -59,15 +76,16 @@ class FavoritesFragment : Fragment() {
     }
 
     private fun initRecyckler() {
-        binding.favoritesRecycler.apply {
             filmsAdapter =
                 FilmListRecyclerAdapter(object : FilmListRecyclerAdapter.OnItemClickListener {
                     override fun click(film: Film) {
 //                        Вариант с использованием Navigate
                         val bundle = Bundle()
                         bundle.putParcelable("film", film)
-                        (activity as MainActivity).findNavController(R.id.nav_host_fragment_content_main).navigate(
-                            R.id.action_nav_favorites_to_nav_details, bundle)
+                        (activity as MainActivity).findNavController(R.id.nav_host_fragment_content_main)
+                            .navigate(
+                                R.id.action_nav_favorites_to_nav_details, bundle
+                            )
 
                     }
 
@@ -75,39 +93,35 @@ class FavoritesFragment : Fragment() {
                         film: Film,
                         position: Int
                     ) {
-                        // 1. Меняем данные в "базе"
-                        FilmListRecyclerAdapter.toggleFavoriteInDatabase(film)
-
-                        // 2. Обновляем список в адаптере, но применяем ФИЛЬТР!
-                        // Теперь мы передаем только те, что подходят под условие
-                        val favoritesOnly = FilmListRecyclerAdapter.filmsDataBase.filter { it.favorite }
-                        filmsAdapter.updateList(favoritesOnly)
+                        viewModel.toggleFavorite(film) // Просто просим ViewModel изменить данные
                     }
 
                     override fun onWatchLaterClick(
                         film: Film,
                         position: Int
                     ) {
-                        // 1. Меняем данные в "базе" через companion object
-                        FilmListRecyclerAdapter.toggleWatchLaterInDatabase(film)
-
-                        // 2. Просим адаптер перерисовать весь список (в Favorites остаются только favorite=true)
-                        val favoritesOnly = FilmListRecyclerAdapter.filmsDataBase.filter { it.favorite }
-                        filmsAdapter.updateList(favoritesOnly)
+                        viewModel.toggleWatchLater(film) // Просто просим ViewModel изменить данные
 
                     }
                 })
-            //Присваиваем адаптер
-            adapter = filmsAdapter
-            //Присваиваем layoutmanager
-            layoutManager = LinearLayoutManager(requireContext())
-            //Применяем декоратор для отступов
-            val decorator = TopSpacingItemDecoration(12)
-            addItemDecoration(decorator)
-        }
-        //Кладем нашу БД в RV
-        val favoritesOnly = FilmListRecyclerAdapter.filmsDataBase.filter { it.favorite }
-        filmsAdapter.updateList(favoritesOnly)
+            binding.favoritesRecycler.apply {
+                //Присваиваем адаптер
+                adapter = filmsAdapter
+                //Присваиваем layoutmanager
+                layoutManager = LinearLayoutManager(requireContext())
+                //Применяем декоратор для отступов
+                val decorator = TopSpacingItemDecoration(12)
+                addItemDecoration(decorator)
+            }
+            // ПОДПИСКА: Как только во ViewModel изменятся данные, список обновится сам
+            viewModel.favorites.observe(viewLifecycleOwner) { list ->
+                filmsAdapter.updateList(list)
+            }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        viewModel.refreshList()
     }
 
     private fun setupSearch() {
@@ -115,42 +129,23 @@ class FavoritesFragment : Fragment() {
         val searchEditText = binding.searchEditTextFavorite
 
         // Вместо doOnTextChanged мы используем классический addTextChangedListener
-        searchEditText.addTextChangedListener(object : android.text.TextWatcher {
+        searchEditText.addTextChangedListener(object : TextWatcher {
 
             // 1. Вызывается ПЕРЕД тем, как текст изменился
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {
                 // Здесь нам ничего не нужно делать, оставляем пустым
             }
 
-            // 2. Вызывается в момент ИЗМЕНЕНИЯ текста (самый важный метод для поиска)
-            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
-                val query = s.toString().trim()
-
-                // Создаем новый список для результатов поиска
-                val filteredList = mutableListOf<Film>()
-
-                if (query.isEmpty()) {
-                    // Если поиск пустой, то копируем весь список ИЗБРАННЫХ из базы
-                    filteredList.addAll(FilmListRecyclerAdapter.filmsDataBase.filter { it.favorite })
-                } else {
-                    // Можно использовать .filter { ... }
-                    // или обычный цикл for
-                    for (film in FilmListRecyclerAdapter.filmsDataBase) {
-                        // Если название фильма содержит текст запроса (без учета регистра)
-                        if (film.title.contains(query, ignoreCase = true)) {
-                            filteredList.add(film) // Добавляем подходящий фильм в список
-                        }
-                    }
-                }
-
-                // Отправляем полученный список в адаптер
-                filmsAdapter.updateList(filteredList)
-            }
-
             // 3. Вызывается ПОСЛЕ того, как текст изменился
-            override fun afterTextChanged(p0: Editable) {
+            override fun afterTextChanged(s: Editable?) {
                 // Здесь нам ничего не нужно делать
             }
+
+            // 2. Вызывается в момент ИЗМЕНЕНИЯ текста (самый важный метод для поиска)
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                viewModel.performSearch(s.toString()) // Просто отправляем запрос в VM
+            }
+
         })
     }
 

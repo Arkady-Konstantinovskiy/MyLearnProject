@@ -1,10 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.cardview.widget.CardView xmlns:android="http://schemas.android.com/apk/res/android"
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="150dp"
-    android:backgroundTint="@android:color/transparent"
     android:elevation="?attr/elevation"
     app:cardCornerRadius="8dp">
 
@@ -23,7 +22,7 @@
             app:layout_constraintTop_toTopOf="parent"
             tools:src="@tools:sample/avatars" />
 
-        <com.example.learnapplication.RatingDonutView
+        <com.example.learnapplication.ui.customviews.RatingDonutView
             android:id="@+id/rating_donut"
             android:layout_width="42dp"
             android:layout_height="42dp"
@@ -61,6 +60,7 @@
         <LinearLayout
             android:id="@+id/rv_btn_holder"
             android:layout_width="0dp"
+            android:layout_marginHorizontal="5dp"
             android:layout_height="wrap_content"
             android:gravity="center_horizontal"
             android:orientation="horizontal"
@@ -69,37 +69,40 @@
             app:layout_constraintRight_toRightOf="@id/item_container">
 
 
-            <ImageButton
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/rv_btn_share"
                 android:layout_width="0dp"
-                style="@style/Widget.Material3.Button.IconButton.Filled"
-                android:layout_height="wrap_content"
+                style="@style/CustomFilledIconButton"
+                android:layout_height="48dp"
                 android:layout_gravity="start"
-                android:layout_weight="10"
-                app:srcCompat="@drawable/ic_round_share"
+                android:layout_weight="6"
+                app:iconSize="24dp"
+                app:icon="@drawable/ic_round_share"
                 />
 
-            <ImageButton
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/rv_btn_watch_later"
                 android:layout_width="0dp"
-                style="@style/Widget.Material3.Button.IconButton.Filled"
-                android:layout_height="wrap_content"
-                android:layout_weight="10"
+                style="@style/CustomFilledIconButton"
+                android:layout_height="48dp"
+                android:layout_weight="9"
                 android:verticalScrollbarPosition="right"
-                app:srcCompat="@drawable/ic_round_unpressed_watch_later"
+                app:iconSize="24dp"
+                app:icon="@drawable/ic_round_unpressed_watch_later"
                 />
 
-            <ImageButton
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/rv_btn_favorite"
                 android:layout_width="0dp"
-                style="@style/Widget.Material3.Button.IconButton.Filled"
-                android:layout_height="wrap_content"
+                style="@style/CustomFilledIconButton"
+                android:layout_height="48dp"
                 android:layout_gravity="end"
-                android:layout_weight="10"
-                app:srcCompat="@drawable/ic_round_unfavorite"
+                android:layout_weight="9"
+                app:iconSize="24dp"
+                app:icon="@drawable/ic_round_unfavorite"
                 />
         </LinearLayout>
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 
-</androidx.cardview.widget.CardView>
+</com.google.android.material.card.MaterialCardView>

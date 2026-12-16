@@ -1,6 +1,7 @@
-package com.example.learnapplication
+package com.example.learnapplication.ui.rv_adapters
 
 import androidx.recyclerview.widget.DiffUtil
+import com.example.learnapplication.domain.Film
 
 class FilmListDiff(var oldList: MutableList<Film>, var newList: MutableList<Film>): DiffUtil.Callback() {
     override fun getOldListSize(): Int {

@@ -24,7 +24,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         // Инициализация заставки
-        val splashScreen = installSplashScreen()
+        installSplashScreen()
         super.onCreate(savedInstanceState)
 
         binding = ActivityMainBinding.inflate(layoutInflater)
@@ -86,26 +86,7 @@ class MainActivity : AppCompatActivity() {
             }
         })
     }
-//    Красивый метод для кнопки "Назад",
-//    но при возвращение на начальный экран пропускает экран details_fragment, если тот был ранее открыт с него.
-//    Такова реализация кнопки "Назад" в navigation components по умолчанию.
-//   private fun setupBackPressed() {
-//    val exitCallback = object : OnBackPressedCallback(false) { // По умолчанию выключен!
-//        override fun handleOnBackPressed() {
-//            showExitDialog()
-//        }
-//    }
-//    onBackPressedDispatcher.addCallback(this, exitCallback)
-//
-//    // Включаем наш перехватчик ТОЛЬКО когда пользователь находится на самом первом экране
-//    navController.addOnDestinationChangedListener { controller, destination, _ ->
-//        val rootGraph = controller.graph
-//        val firstTabGraph = rootGraph.findNode(rootGraph.startDestinationId) as? NavGraph
-//
-//        // Callback активен только на стартовом экране первой вкладки
-//        exitCallback.isEnabled = (destination.id == firstTabGraph?.startDestinationId)
-//    }
-//}
+
 
 
     // 4. Метод для показа всплывающего меню

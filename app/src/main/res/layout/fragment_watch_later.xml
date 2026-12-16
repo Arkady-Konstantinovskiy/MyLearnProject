@@ -4,13 +4,13 @@
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <com.example.learnapplication.ui.home.watch_later.CircularLayout
+    <com.example.learnapplication.ui.watch_later.CircularLayout
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/root_circular_layout"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="?attr/backgroundColor"
-    tools:context=".ui.home.watch_later.WatchLaterFragment">
+    tools:context=".ui.watch_later.WatchLaterFragment">
 
     <com.google.android.material.appbar.AppBarLayout
         android:layout_width="match_parent"
@@ -45,7 +45,7 @@
         app:layout_behavior="@string/appbar_scrolling_view_behavior"
         tools:listitem="@layout/film_item" />
 
-</com.example.learnapplication.ui.home.watch_later.CircularLayout>
+</com.example.learnapplication.ui.watch_later.CircularLayout>
 
     <ImageView
         android:id="@+id/watch_animation"
