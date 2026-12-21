@@ -11,6 +11,7 @@
         <item name="colorButtonPress">@color/colorPrimaryNight</item>
         <item name="colorButtonUnpressed">@color/colorBtnUnpressedNight</item>
         <item name="colorButtonMenu">@color/light_grey</item>
+        <item name="colorCornerBackground">@color/colorCornerBackground</item>
         <item name="elevation">0dp</item>
 
     </style>

@@ -17,10 +17,7 @@ class HomeViewModel(private val interactor: Interactor) : ViewModel() {
     // Поле для результатов поиска
     private var lastQuery: String = ""
 
-    init {
-        // При создании ViewModel сразу загружаем текущие избранные фильмы
-        refreshList()
-    }
+
 
     fun refreshList() {
         // Если был поиск, обновляем список с учетом фильтра по поиску

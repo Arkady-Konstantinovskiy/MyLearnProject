@@ -43,7 +43,8 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         app:layout_behavior="@string/appbar_scrolling_view_behavior"
-        tools:listitem="@layout/film_item" />
+        tools:listitem="@layout/film_item"
+        android:background="?colorCornerBackground" />
 
 </com.example.learnapplication.ui.watch_later.CircularLayout>
 

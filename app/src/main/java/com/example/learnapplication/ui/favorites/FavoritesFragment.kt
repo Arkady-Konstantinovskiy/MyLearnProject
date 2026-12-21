@@ -119,10 +119,7 @@ class FavoritesFragment : Fragment() {
             }
     }
 
-    override fun onResume() {
-        super.onResume()
-        viewModel.refreshList()
-    }
+
 
     private fun setupSearch() {
         // 1. Находим нашу поисковую строку

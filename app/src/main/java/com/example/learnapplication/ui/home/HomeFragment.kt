@@ -63,6 +63,10 @@ class HomeFragment : Fragment() {
         initRecyckler()
         setupSearch() // Вызываем метод настройки поиска
         initMenuBtn()
+        // Гарантируем, что перед анимацией элементы точно скрыты
+        // Это предотвратит "прыжок" анимации при возвращение на экран
+        binding.topHolder.visibility = View.GONE
+        binding.mainRecycler.visibility = View.GONE
         // Ждем, пока макет измерится перед первым кадром
         view.doOnPreDraw {
             startHomeAnimation(binding.mainRecycler.rootView as ViewGroup,

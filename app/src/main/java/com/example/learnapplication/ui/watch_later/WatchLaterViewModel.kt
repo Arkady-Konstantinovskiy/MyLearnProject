@@ -12,9 +12,6 @@ class WatchLaterViewModel(private val interactor: Interactor) : ViewModel() {
     // Поле для результатов поиска
     private var lastQuery: String = ""
 
-    init {
-        refreshList()
-    }
 
     fun refreshList() {
         // Если был поиск, обновляем список с учетом фильтра по поиску

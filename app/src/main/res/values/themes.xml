@@ -11,6 +11,7 @@
         <item name="colorButtonPress">@color/colorPrimary</item>
         <item name="colorButtonUnpressed">@color/colorUnpressedBtnLight</item>
         <item name="colorButtonMenu">@color/white</item>
+        <item name="colorCornerBackground">@color/white</item>
         <item name="elevation">1dp</item>
 
     </style>
