@@ -11,14 +11,14 @@
         <item name="colorButtonPress">@color/colorPrimary</item>
         <item name="colorButtonUnpressed">@color/colorUnpressedBtnLight</item>
         <item name="colorButtonMenu">@color/white</item>
-        <item name="colorCornerBackground">@drawable/corner_background</item>
+        <item name="colorCornerBackground">@color/white</item>
         <item name="elevation">1dp</item>
 
     </style>
 
     <style name="Theme.LearnApplication" parent="Base.Theme.LearnApplication" />
 
-    <style name="Widget.App.FAB.DetailsFragment.Favorite" parent="Widget.MaterialComponents.ExtendedFloatingActionButton">
+    <style name="Widget.App.FAB.DetailsFragment.Share" parent="Widget.MaterialComponents.ExtendedFloatingActionButton">
         <item name="strokeColor">?attr/colorPrimary</item>
         <item name="android:backgroundTint">?attr/backgroundColor</item>
         <item name="iconTint">?attr/colorPrimary</item>
@@ -29,6 +29,12 @@
         <item name="backgroundTint">?backgroundColor</item>
         <item name="tint">?colorButtonPress</item>
 
+    </style>
+
+    <style name="CustomFilledIconButton" parent="Widget.Material3.Button.IconButton.Filled">
+        <item name="backgroundTint">?colorSurface</item>
+        <item name="iconTint">?attr/colorPrimary</item>
+        <item name="iconGravity">textStart</item>
     </style>
 
     <style name="Theme.LearnApplication.PopupOverlay" parent="@style/Widget.MaterialComponents.Toolbar.Primary">
@@ -42,6 +48,7 @@
 
     <style name="my_b_nav" parent="Widget.MaterialComponents.BottomNavigationView">
         <item name="itemTextAppearanceActive">@style/TextAppearance.AppCompat</item>
+        <item name="backgroundTintMode">src_over</item>
 
     </style>
 
@@ -90,4 +97,11 @@
 
 
 
+<!--    <style name="button_home"  parent="Widget.Material3.Button">-->
+<!--        <item name="android:backgroundTint">@android:color/transparent</item>-->
+<!--        <item name="android:background">?selectableItemBackgroundBorderless</item>-->
+<!--        <item name="android:textSize">15sp</item>-->
+<!--        <item name="android:textAllCaps">true</item>-->
+<!--        -->
+<!--    </style>-->
 </resources>

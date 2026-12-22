@@ -6,7 +6,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="?attr/backgroundColor"
-    tools:context=".ui.home.favorites.FavoritesFragment">
+    tools:context=".ui.favorites.FavoritesFragment">
 
     <com.google.android.material.appbar.AppBarLayout
         android:layout_width="match_parent"
@@ -41,6 +41,7 @@
         android:layout_height="match_parent"
         app:layout_behavior="@string/appbar_scrolling_view_behavior"
         tools:listitem="@layout/film_item"
+        android:background="?colorCornerBackground"
         />
 
     <!-- Иконки для анимации (добавляем в самый низ файла, чтобы они были поверх контента) -->

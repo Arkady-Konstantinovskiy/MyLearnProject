@@ -5,6 +5,7 @@
     android:viewportWidth="108"
     android:viewportHeight="108">
 
+    <!-- Вся конструкция повернута на -180° на старте, чтобы полный песок был снизу -->
     <group
         android:name="hourglass_group"
         android:pivotX="54"

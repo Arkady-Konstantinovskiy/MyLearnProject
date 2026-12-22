@@ -1,12 +1,17 @@
-package com.example.learnapplication
+package com.example.learnapplication.ui.customviews
 
+import android.animation.ValueAnimator
 import android.content.Context
-import android.graphics.*
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.RectF
+import android.graphics.Typeface
 import android.util.AttributeSet
 import android.view.View
-import com.google.android.material.color.MaterialColors
-import android.animation.ValueAnimator
 import android.view.animation.DecelerateInterpolator
+import com.google.android.material.R
+import com.google.android.material.color.MaterialColors
 
 class RatingDonutView @JvmOverloads constructor(context: Context, attributeSet: AttributeSet? = null) : View(context, attributeSet) {
     //Овал для рисования сегментов прогресс бара
@@ -30,17 +35,17 @@ class RatingDonutView @JvmOverloads constructor(context: Context, attributeSet: 
     //Аниматор который будет менять animatedSweepAngle
     private var progressAnimator: ValueAnimator? = null
     //Добовляем цвета из themes.xml
-    val backgroundColor = MaterialColors.getColor(this, com.google.android.material.R.attr.backgroundColor)
-    val colorPrimary = MaterialColors.getColor(this, com.google.android.material.R.attr.colorPrimary)
+    val backgroundColor = MaterialColors.getColor(this, R.attr.backgroundColor)
+    val colorPrimary = MaterialColors.getColor(this, R.attr.colorPrimary)
 
     init {
         //Получаем атрибуты и устанвливаем их в соответствующие поля
         val a =
-            context.theme.obtainStyledAttributes(attributeSet, R.styleable.RatingDonutView, 0, 0)
+            context.theme.obtainStyledAttributes(attributeSet, com.example.learnapplication.R.styleable.RatingDonutView, 0, 0)
         try {
             stroke = a.getFloat(
-                R.styleable.RatingDonutView_stroke, stroke)
-            progress = a.getInt(R.styleable.RatingDonutView_progress, progress)
+                com.example.learnapplication.R.styleable.RatingDonutView_stroke, stroke)
+            progress = a.getInt(com.example.learnapplication.R.styleable.RatingDonutView_progress, progress)
         } finally {
             a.recycle()
         }
@@ -63,7 +68,6 @@ class RatingDonutView @JvmOverloads constructor(context: Context, attributeSet: 
         digitPaint = Paint().apply {
             style = Paint.Style.FILL_AND_STROKE
             strokeWidth = 2f
-
             textSize = scaleSize
             typeface = Typeface.SANS_SERIF
             color = colorPrimary

@@ -11,7 +11,7 @@
         <item name="colorButtonPress">@color/colorPrimaryNight</item>
         <item name="colorButtonUnpressed">@color/colorBtnUnpressedNight</item>
         <item name="colorButtonMenu">@color/light_grey</item>
-        <item name="colorCornerBackground">@drawable/corner_background</item>
+        <item name="colorCornerBackground">@color/colorCornerBackground</item>
         <item name="elevation">0dp</item>
 
     </style>
@@ -27,7 +27,7 @@
 
     </style>
 
-    <style name="Widget.App.FAB.DetailsFragment.Favorite" parent="Widget.MaterialComponents.ExtendedFloatingActionButton">
+    <style name="Widget.App.FAB.DetailsFragment.Share" parent="Widget.MaterialComponents.ExtendedFloatingActionButton">
         <item name="strokeColor">?attr/colorPrimary</item>
         <item name="android:backgroundTint">?attr/colorSurface</item>
         <item name="iconTint">?attr/colorPrimary</item>
@@ -38,6 +38,12 @@
         <item name="backgroundTint">?colorSurface</item>
         <item name="tint">?colorButtonPress</item>
 
+    </style>
+
+    <style name="CustomFilledIconButton" parent="Widget.Material3.Button.IconButton.Filled">
+        <item name="backgroundTint">?colorSurface</item>
+        <item name="iconTint">?attr/colorPrimary</item>
+        <item name="iconGravity">textStart</item>
     </style>
 
     <style name="AlertDialogColorTheme" parent="ThemeOverlay.MaterialComponents.MaterialAlertDialog">
@@ -71,5 +77,10 @@
 
     </style>
 
+<!--    <style name="my_b_nav" parent="Widget.MaterialComponents.BottomNavigationView">-->
+<!--        <item name="itemTextAppearanceActive">@style/TextAppearance.AppCompat</item>-->
+
+
+<!--    </style>-->
 
 </resources>
