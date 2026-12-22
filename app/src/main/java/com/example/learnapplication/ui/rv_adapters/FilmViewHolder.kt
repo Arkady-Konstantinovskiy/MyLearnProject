@@ -1,7 +1,9 @@
-package com.example.learnapplication
+package com.example.learnapplication.ui.rv_adapters
 
 import android.view.View
 import androidx.recyclerview.widget.RecyclerView
+import com.example.learnapplication.domain.Film
+import com.example.learnapplication.R
 import com.example.learnapplication.databinding.FilmItemBinding
 
 //вариант с отрисовкой в FilmViewHolder, получаем от RececlerAdapter только слушатель
@@ -30,17 +32,23 @@ class FilmViewHolder (itemView: View,
         ratingDonutView.setProgress(film.rating)
 
         val favoriteIcon = if (film.favorite) R.drawable.ic_round_favorite else R.drawable.ic_round_unfavorite
-        rvBtnFavorite.setImageResource(favoriteIcon)
+        rvBtnFavorite.setIconResource(favoriteIcon)
 
         rvBtnFavorite.setOnClickListener {
-            clickListener.onFavoriteClick(film, adapterPosition)
+            val pos = adapterPosition
+            if (pos != RecyclerView.NO_POSITION) {
+                clickListener.onFavoriteClick(film, pos)
+            }
         }
 
         val watchLaterIcon = if (film.watchLater) R.drawable.ic_round_watch_later else R.drawable.ic_round_unpressed_watch_later
-        rvBtnWatchLater.setImageResource(watchLaterIcon)
+        rvBtnWatchLater.setIconResource(watchLaterIcon)
 
         rvBtnWatchLater.setOnClickListener {
-            clickListener.onWatchLaterClick(film, adapterPosition)
+            val pos = adapterPosition
+            if (pos != RecyclerView.NO_POSITION) {
+                clickListener.onWatchLaterClick(film, pos)
+            }
         }
 
     }

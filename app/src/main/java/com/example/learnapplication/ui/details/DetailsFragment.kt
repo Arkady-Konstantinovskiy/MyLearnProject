@@ -6,16 +6,28 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
-import com.example.learnapplication.Film
-import com.example.learnapplication.FilmListRecyclerAdapter
+import androidx.fragment.app.viewModels
+import androidx.lifecycle.ViewModelProvider
+import com.example.learnapplication.domain.Film
 import com.example.learnapplication.R
+import com.example.learnapplication.data.MainRepository
 import com.example.learnapplication.databinding.FragmentDetailsBinding
+import com.example.learnapplication.domain.Interactor
+import com.example.learnapplication.ui.ViewModelFactory
+import com.example.learnapplication.ui.favorites.FavoritesViewModel
 import com.google.android.material.snackbar.Snackbar
 
 class DetailsFragment : Fragment() {
     private var _binding: FragmentDetailsBinding? = null
     private val binding get() = _binding!!
-    private lateinit var film: Film
+
+    // Используем делегат viewModels и передаем нашу фабрику
+    // Внимание: для работы viewModels() нужна зависимость:
+    // implementation "androidx.fragment:fragment-ktx:1.6.2"
+    private lateinit var viewModel: DetailsViewModel
+    val repo = MainRepository.instance
+    val interactor = Interactor(repo)
+
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -25,97 +37,78 @@ class DetailsFragment : Fragment() {
         return binding.root
     }
 
-    // Вспомогательный метод для смены иконки
-    private fun updateFavoriteIcon() {
-        if (film.favorite) {
-            // Для FloatingActionButton используем setIconResource
-            binding.detailsFabFavorite.setIconResource(R.drawable.ic_round_favorite)
-        } else {
-            binding.detailsFabFavorite.setIconResource(R.drawable.ic_round_unfavorite)
-        }
-    }
-
-    private fun updateWatchLaterIcon() {
-        if (film.watchLater) {
-            // Для FloatingActionButton используем setIconResource
-            binding.detailsFabWatchLater.setImageResource(R.drawable.ic_round_watch_later)
-        } else {
-            binding.detailsFabWatchLater.setImageResource(R.drawable.ic_round_unpressed_watch_later)
-        }
-    }
-
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        // Инициализируем зависимости (в реальных проектах это делает Hilt/Koin)
+        val repo = MainRepository.instance
+        val interactor = Interactor(repo)
+        // Получаем ViewModel через фабрику (она должна быть доступна через activity или передана)
+        // Предположим, фабрика создается в Activity и доступна здесь
+        val factory = ViewModelFactory(interactor)
+        viewModel = ViewModelProvider(this, factory)[DetailsViewModel::class.java]
 
+        setupObservers()
+        setupListeners()
         setFilmsDetails()
+    }
 
+    private fun setupObservers() {
+        // Наблюдаем за изменением фильма (чтобы менять иконки и текст)
+        viewModel.film.observe(viewLifecycleOwner) { film ->
+            updateUI(film)
+        }
+
+        // Наблюдаем за сообщениями
+        viewModel.message.observe(viewLifecycleOwner) { text ->
+            Snackbar.make(binding.root, text, Snackbar.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun setupListeners() {
         binding.detailsFabShare.setOnClickListener {
-            //Создаем интент
-            val intent = Intent()
-            //Укзываем action с которым он запускается
-            intent.action = Intent.ACTION_SEND
-            //Кладем данные о нашем фильме
-            intent.putExtra(
-                Intent.EXTRA_TEXT,
-                "Check out this film: ${film.title} \n\n ${film.description}"
-            )
-            //УКазываем MIME тип, чтобы система знала, какое приложения предложить
-            intent.type = "text/plain"
-            //Запускаем наше активити
+            val film = viewModel.film.value ?: return@setOnClickListener
+            val intent = Intent(Intent.ACTION_SEND).apply {
+                type = "text/plain"
+                putExtra(Intent.EXTRA_TEXT, "Check out this film: ${film.title} \n\n ${film.description}")
+            }
             startActivity(Intent.createChooser(intent, "Share To:"))
         }
 
         binding.detailsFabFavorite.setOnClickListener {
-            // 1. Вызываем метод из адаптера, чтобы изменить статус в filmsDataBase
-            // Мы используем имя класса, так как метод находится в companion object
-            FilmListRecyclerAdapter.toggleFavoriteInDatabase(film)
-
-            // 2. Обновляем состояние локального объекта film.
-            // Это важно, потому что film в этом фрагменте — это копия,
-            // и нам нужно, чтобы ее поле isInFavorites изменилось.
-            film.favorite = !film.favorite
-
-            // 3. Обновляем иконку на самой кнопке FAB
-            updateFavoriteIcon()
-
-            // 3. Выводим уведомление пользователю в зависимости от нового состояния
-            val message = if (film.favorite) "Добавлено в избранное" else "Удалено из избранного"
-            Snackbar.make(binding.root, message, Snackbar.LENGTH_SHORT).show()
+            viewModel.toggleFavorite()
         }
 
         binding.detailsFabWatchLater.setOnClickListener {
-            // 1. Вызываем метод из адаптера, чтобы изменить статус в filmsDataBase
-            // Мы используем имя класса, так как метод находится в companion object
-            FilmListRecyclerAdapter.toggleWatchLaterInDatabase(film)
-
-            // 2. Обновляем состояние локального объекта film.
-            // Это важно, потому что film в этом фрагменте — это копия,
-            // и нам нужно, чтобы ее поле isInFavorites изменилось.
-            film.watchLater = !film.watchLater
-
-            // 3. Обновляем иконку на самой кнопке FAB
-            updateWatchLaterIcon()
-            val message = if (film.watchLater) "Добавлено в смотреть позже" else "Удалено из смотреть позже"
-            Snackbar.make(binding.root, message, Snackbar.LENGTH_SHORT).show()
+            viewModel.toggleWatchLater()
         }
-
     }
 
     private fun setFilmsDetails() {
-        //Получаем наш фильм из переданного бандла
-        film = arguments?.get("film") as Film
+        // 1. Берем фильм из аргументов (это наш "ключ")
+        val filmFromArgs = arguments?.getParcelable<Film>("film") ?: return
 
-        //Устанавливаем заголовок
-        binding.detailsToolbar.title = film.title
-        //Устанавливаем картинку
-        binding.detailsPoster.setImageResource(film.poster)
-        //Устанавливаем описание
-        binding.detailsDescription.text = film.description
-        // ВАЖНО: Устанавливаем начальное состояние иконки при открытии
-        updateFavoriteIcon()
+        // 2. Вместо использования filmFromArgs, идем в Interactor за СВЕЖИМИ данными
+        // Используем title как ID, чтобы найти актуальное состояние в БД
+        val freshFilm = interactor.getFilmByTitle(filmFromArgs.title) ?: filmFromArgs
 
+        // 3. Передаем в ViewModel уже актуальный объект
+        viewModel.setFilm(freshFilm)
+
+        // Обновляем UI
+        binding.detailsToolbar.title = freshFilm.title
+        binding.detailsPoster.setImageResource(freshFilm.poster)
+        binding.detailsDescription.text = freshFilm.description
     }
 
+    private fun updateUI(film: Film) {
+        // Обновляем иконку избранного
+        val favIcon = if (film.favorite) R.drawable.ic_round_favorite else R.drawable.ic_round_unfavorite
+        binding.detailsFabFavorite.setImageResource(favIcon)
+
+        // Обновляем иконку смотреть позже
+        val watchIcon = if (film.watchLater) R.drawable.ic_round_watch_later else R.drawable.ic_round_unpressed_watch_later
+        binding.detailsFabWatchLater.setImageResource(watchIcon)
+    }
 
     override fun onDestroyView() {
         super.onDestroyView()

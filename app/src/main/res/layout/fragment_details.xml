@@ -45,11 +45,11 @@
     </com.google.android.material.appbar.AppBarLayout>
 
     <com.google.android.material.floatingactionbutton.FloatingActionButton
-        android:id="@+id/details_fab_share"
+        android:id="@+id/details_fab_favorite"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_margin="14dp"
-        app:srcCompat="@drawable/ic_round_share"
+        app:srcCompat="@drawable/ic_round_favorite"
         app:layout_anchor="@id/app_bar_details"
         app:layout_anchorGravity="right"
         style="@style/Widget.App.FAB.DetailsFragment" />
@@ -67,14 +67,14 @@
         />
 
     <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
-        android:id="@+id/details_fab_favorite"
+        android:id="@+id/details_fab_share"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginEnd="14dp"
-        app:icon="@drawable/ic_round_favorite"
+        app:icon="@drawable/ic_round_share"
         app:layout_anchor="@id/app_bar_details"
         app:layout_anchorGravity="bottom|right"
-        style="@style/Widget.App.FAB.DetailsFragment.Favorite" />
+        style="@style/Widget.App.FAB.DetailsFragment.Share" />
 
     <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
@@ -86,6 +86,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_margin="8dp"
+            android:paddingTop="22dp"
             tools:text="@tools:sample/lorem/random" />
 
     </androidx.core.widget.NestedScrollView>

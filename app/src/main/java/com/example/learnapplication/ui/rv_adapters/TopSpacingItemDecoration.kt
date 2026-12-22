@@ -1,4 +1,4 @@
-package com.example.learnapplication
+package com.example.learnapplication.ui.rv_adapters
 
 import android.content.res.Resources
 import android.graphics.Rect

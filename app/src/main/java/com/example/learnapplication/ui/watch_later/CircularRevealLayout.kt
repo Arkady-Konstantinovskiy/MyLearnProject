@@ -1,4 +1,4 @@
-package com.example.learnapplication.ui.home.watch_later
+package com.example.learnapplication.ui.watch_later
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Path
@@ -37,6 +37,7 @@ class CircularLayout @JvmOverloads constructor(
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
+        // onSizeChanged надежнее onLayout для отслеживания размеров самой View
         centerX = w / 2f
         centerY = h / 2f
         updatePath()

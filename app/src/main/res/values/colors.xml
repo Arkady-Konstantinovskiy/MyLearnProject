@@ -18,10 +18,11 @@
     <!--    night theme colors -->
     <color name="colorPrimaryNight">#1E89DF</color>
     <color name="colorSurfaceNight">#1E1E1E</color>
-    <color name="colorBackgroundNight">#00405C</color>
-    <color name="colorBackgroundNight2">#00432F</color>
+    <color name="colorBackgroundNight">#00202E</color>
+    <color name="colorBackgroundNight2">#003B26</color>
     <color name="colorBtnPressedNight">#1972BA</color>
     <color name="colorBtnUnpressedNight">#134F80</color>
+    <color name="colorCornerBackground">#101010</color>
 
 <!--    <color name="colorPrimaryNight">#155A91</color>-->
 <!--    <color name="colorBtnPressedNight">#1972BA</color>-->

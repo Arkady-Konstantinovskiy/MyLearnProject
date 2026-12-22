@@ -2,19 +2,20 @@ package com.example.learnapplication.ui.home
 
 import android.os.Bundle
 import android.text.Editable
+import android.text.TextWatcher
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.fragment.app.Fragment
-import com.example.learnapplication.Film
+import com.example.learnapplication.domain.Film
 import androidx.navigation.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
-import com.example.learnapplication.FilmListRecyclerAdapter
+import com.example.learnapplication.ui.rv_adapters.FilmListRecyclerAdapter
 import com.example.learnapplication.MainActivity
 import com.example.learnapplication.R
-import com.example.learnapplication.TopSpacingItemDecoration
+import com.example.learnapplication.ui.rv_adapters.TopSpacingItemDecoration
 import com.example.learnapplication.databinding.FragmentHomeBinding
 import android.view.Gravity
 import androidx.core.view.doOnPreDraw
@@ -23,23 +24,37 @@ import androidx.interpolator.view.animation.FastOutSlowInInterpolator
 import androidx.recyclerview.widget.RecyclerView
 import androidx.transition.Slide
 import androidx.transition.TransitionSet
+import com.example.learnapplication.data.MainRepository
+import com.example.learnapplication.domain.Interactor
+import com.example.learnapplication.ui.ViewModelFactory
+import androidx.lifecycle.ViewModelProvider
 
 class HomeFragment : Fragment() {
 
     private var _binding: FragmentHomeBinding? = null
     private val binding get() = _binding!!
+    private lateinit var viewModel: HomeViewModel
     private lateinit var filmsAdapter: FilmListRecyclerAdapter
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+
+        // Инициализируем зависимости (в реальных проектах это делает Hilt/Koin)
+        val repo = MainRepository.instance
+        val interactor = Interactor(repo)
+
+        // Инициализируем ViewModel через фабрику
+        val factory = ViewModelFactory(interactor)
+        viewModel = ViewModelProvider(this, factory)[HomeViewModel::class.java]
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View {
-//        val homeViewModel =
-//            ViewModelProvider(this).get(HomeViewModel::class.java)
         _binding = FragmentHomeBinding.inflate(inflater, container, false)
-        val root: View = binding.root
-        return root
+        return binding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -48,12 +63,17 @@ class HomeFragment : Fragment() {
         initRecyckler()
         setupSearch() // Вызываем метод настройки поиска
         initMenuBtn()
+        // Гарантируем, что перед анимацией элементы точно скрыты
+        // Это предотвратит "прыжок" анимации при возвращение на экран
+        binding.topHolder.visibility = View.GONE
+        binding.mainRecycler.visibility = View.GONE
         // Ждем, пока макет измерится перед первым кадром
         view.doOnPreDraw {
             startHomeAnimation(binding.mainRecycler.rootView as ViewGroup,
                                 binding.mainRecycler,
                                 binding.topHolder)
         }
+
 
 
     }
@@ -63,48 +83,29 @@ class HomeFragment : Fragment() {
         _binding = null
     }
 
+
     private fun setupSearch() {
         // 1. Находим нашу поисковую строку
         val searchEditText = binding.searchEditTextHome
 
         // Вместо doOnTextChanged мы используем классический addTextChangedListener
-        searchEditText.addTextChangedListener(object : android.text.TextWatcher {
+        searchEditText.addTextChangedListener(object : TextWatcher {
 
             // 1. Вызывается ПЕРЕД тем, как текст изменился
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {
                 // Здесь нам ничего не нужно делать, оставляем пустым
             }
 
-            // 2. Вызывается в момент ИЗМЕНЕНИЯ текста (самый важный метод для поиска)
-            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
-                val query = s.toString().trim()
-
-                // Создаем новый список для результатов поиска
-                val filteredList = mutableListOf<Film>()
-
-                if (query.isEmpty()) {
-                    // Если поиск пустой, копируем весь список из базы
-                    filteredList.addAll(FilmListRecyclerAdapter.filmsDataBase)
-                } else {
-                    // Можно использовать .filter { ... }
-                    // или обычный цикл for
-                    for (film in FilmListRecyclerAdapter.filmsDataBase) {
-                        // Если название фильма содержит текст запроса (без учета регистра)
-                        if (film.title.contains(query, ignoreCase = true)) {
-                            filteredList.add(film) // Добавляем подходящий фильм в список
-                        }
-                    }
-                }
-
-                // Отправляем полученный список в адаптер
-                filmsAdapter.updateList(filteredList)
-
-            }
-
             // 3. Вызывается ПОСЛЕ того, как текст изменился
-            override fun afterTextChanged(p0: Editable) {
+            override fun afterTextChanged(s: Editable?) {
                 // Здесь нам ничего не нужно делать
             }
+
+            // 2. Вызывается в момент ИЗМЕНЕНИЯ текста (самый важный метод для поиска)
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                viewModel.performSearch(s.toString()) // Просто отправляем запрос в VM
+            }
+
         })
     }
 
@@ -127,7 +128,6 @@ class HomeFragment : Fragment() {
     }
 
     private fun initRecyckler() {
-        binding.mainRecycler.apply {
             filmsAdapter =
                 FilmListRecyclerAdapter(object : FilmListRecyclerAdapter.OnItemClickListener {
                     override fun click(film: Film) {
@@ -139,40 +139,32 @@ class HomeFragment : Fragment() {
 
                     }
 
-                    override fun onFavoriteClick(
-                        film: Film,
-                        position: Int
-                    ) {
-                        // 1. Меняем данные в "базе" через companion object
-                        FilmListRecyclerAdapter.toggleFavoriteInDatabase(film)
-
-                        // 2. Просим адаптер перерисовать весь список (в Home все фильмы на месте)
-                        filmsAdapter.updateList(FilmListRecyclerAdapter.filmsDataBase)
-
+                    override fun onFavoriteClick(film: Film, position: Int) {
+                        viewModel.toggleFavorite(film) // Просто просим ViewModel изменить данные
                     }
 
-                    override fun onWatchLaterClick(
-                        film: Film,
-                        position: Int
-                    ) {
-                        // 1. Меняем данные в "базе" через companion object
-                        FilmListRecyclerAdapter.toggleWatchLaterInDatabase(film)
-
-                        // 2. Просим адаптер перерисовать весь список (в Home все фильмы на месте)
-                        filmsAdapter.updateList(FilmListRecyclerAdapter.filmsDataBase)
-
+                    override fun onWatchLaterClick(film: Film, position: Int) {
+                        viewModel.toggleWatchLater(film) // Просто просим ViewModel изменить данные
                     }
                 })
+            binding.mainRecycler.apply {
             //Присваиваем адаптер
             adapter = filmsAdapter
-            //Присвои layoutmanager
+            //Присваиваем layoutmanager
             layoutManager = LinearLayoutManager(requireContext())
             //Применяем декоратор для отступов
             val decorator = TopSpacingItemDecoration(12)
             addItemDecoration(decorator)
+            }
+        // ПОДПИСКА: Как только во ViewModel изменятся данные, список обновится сам
+        viewModel.selected.observe(viewLifecycleOwner) { list ->
+            filmsAdapter.updateList(list)
         }
-        //Кладем нашу БД в RV
-        filmsAdapter.updateList(FilmListRecyclerAdapter.filmsDataBase)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        viewModel.refreshList()
     }
 
     private fun startHomeAnimation(
@@ -185,7 +177,7 @@ class HomeFragment : Fragment() {
             addTarget(viewFromBottom)
         }
 
-        // 2. Анимация сверху вниз (начальная точка — TOP)
+        // 2. Анимация выезда сверху вниз (начальная точка — TOP)
         val slideFromTop = Slide(Gravity.TOP).apply {
             addTarget(viewFromTop)
         }
