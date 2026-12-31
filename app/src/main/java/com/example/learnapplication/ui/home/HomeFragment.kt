@@ -13,7 +13,7 @@ import com.example.learnapplication.domain.Film
 import androidx.navigation.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.learnapplication.ui.rv_adapters.FilmListRecyclerAdapter
-import com.example.learnapplication.MainActivity
+import com.example.learnapplication.ui.MainActivity
 import com.example.learnapplication.R
 import com.example.learnapplication.ui.rv_adapters.TopSpacingItemDecoration
 import com.example.learnapplication.databinding.FragmentHomeBinding
