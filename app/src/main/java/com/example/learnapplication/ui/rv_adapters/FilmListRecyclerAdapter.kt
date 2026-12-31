@@ -38,21 +38,6 @@ class FilmListRecyclerAdapter(private val clickListener: OnItemClickListener) : 
                 // Передаем объект, который был привязан к этому ViewHolder
                 clickListener.click(currentFilm)
             }
-//            Вариант с использованием bindingAdapterPosition,
-//            требует в build.gradle.kts implementation("androidx.recyclerview:recyclerview:1.3.2") или более ранние для compileSdk = 34
-//
-//            val film = items[position] // Берем текущий объект
-//            holder.bind(film)
-//
-//            holder.itemView.setOnClickListener {
-//                // Используем bindingAdapterPosition вместо position
-//                val currentPosition = holder.bindingAdapterPosition
-//
-//                // Проверяем, не находится ли элемент в процессе удаления (NO_POSITION)
-//                if (currentPosition != RecyclerView.NO_POSITION) {
-//                    clickListener.click(items[currentPosition])
-//                }
-//            }
         }
     }
 
@@ -71,13 +56,13 @@ class FilmListRecyclerAdapter(private val clickListener: OnItemClickListener) : 
         // 4. Вычисляем разницу между старым и новым списком
         val diffResult = DiffUtil.calculateDiff(diffCallback)
 
-        // 5. Сообщаем адаптеру, какие именно элементы изменились, добавились или удалились.
-        // 'this' — это текущий экземпляр адаптера.
-        diffResult.dispatchUpdatesTo(this)
-
-        // 6. Обновляем наш основной источник данных
+        // 5. Обновляем наш основной источник данных
         items.clear()
         items.addAll(listToUpdate)
+
+        // 6. Сообщаем адаптеру, какие именно элементы изменились, добавились или удалились.
+        // 'this' — это текущий экземпляр адаптера.
+        diffResult.dispatchUpdatesTo(this)
     }
 
     //Интерфейс для обработки кликов

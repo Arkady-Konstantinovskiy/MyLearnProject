@@ -21,6 +21,7 @@ import com.example.learnapplication.databinding.FragmentFavoritesBinding
 import com.example.learnapplication.domain.Interactor
 import com.example.learnapplication.data.MainRepository
 import androidx.lifecycle.ViewModelProvider
+import com.example.learnapplication.App
 import com.example.learnapplication.ui.ViewModelFactory
 
 
@@ -34,8 +35,7 @@ class FavoritesFragment : Fragment() {
         super.onCreate(savedInstanceState)
 
         // Инициализируем зависимости (в реальных проектах это делает Hilt/Koin)
-        val repo = MainRepository.instance
-        val interactor = Interactor(repo)
+        val interactor = App.instance.interactor
 
         // Инициализируем ViewModel через фабрику
         val factory = ViewModelFactory(interactor)
@@ -162,6 +162,12 @@ class FavoritesFragment : Fragment() {
                 else -> false
             }
         }
+    }
+
+    // При обновление ViewModel загружаем/обновляем текущие фильмы
+    override fun onResume() {
+        super.onResume()
+        viewModel.refreshList()
     }
 
     private fun favoriteAnimation(icons: List<View>) {

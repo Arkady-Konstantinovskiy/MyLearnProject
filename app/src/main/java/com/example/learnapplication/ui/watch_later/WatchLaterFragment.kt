@@ -23,6 +23,7 @@ import android.animation.AnimatorListenerAdapter
 import android.text.TextWatcher
 import androidx.core.view.doOnLayout
 import androidx.lifecycle.ViewModelProvider
+import com.example.learnapplication.App
 import com.example.learnapplication.data.MainRepository
 import com.example.learnapplication.domain.Interactor
 import com.example.learnapplication.ui.ViewModelFactory
@@ -39,8 +40,7 @@ class WatchLaterFragment : Fragment() {
         super.onCreate(savedInstanceState)
 
         // Инициализируем зависимости (в реальных проектах это делает Hilt/Koin)
-        val repo = MainRepository.instance
-        val interactor = Interactor(repo)
+        val interactor = App.instance.interactor
 
         // Инициализируем ViewModel через фабрику
         val factory = ViewModelFactory(interactor)
@@ -111,6 +111,7 @@ class WatchLaterFragment : Fragment() {
         }
     }
 
+    // При обновление ViewModel загружаем/обновляем текущие фильмы
     override fun onResume() {
         super.onResume()
         viewModel.refreshList()
