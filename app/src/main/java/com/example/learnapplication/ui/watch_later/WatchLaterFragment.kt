@@ -24,13 +24,14 @@ import android.text.TextWatcher
 import androidx.core.view.doOnLayout
 import androidx.lifecycle.ViewModelProvider
 import com.example.learnapplication.App
-import com.example.learnapplication.data.MainRepository
-import com.example.learnapplication.domain.Interactor
 import com.example.learnapplication.ui.ViewModelFactory
-import com.example.learnapplication.ui.home.HomeViewModel
+import javax.inject.Inject
 import kotlin.math.hypot
 
 class WatchLaterFragment : Fragment() {
+
+    @Inject
+    lateinit var viewModelFactory: ViewModelFactory
     private var _binding: FragmentWatchLaterBinding? = null
     private val binding get() = _binding!!
     private lateinit var filmsAdapter: FilmListRecyclerAdapter
@@ -39,12 +40,11 @@ class WatchLaterFragment : Fragment() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        // Инициализируем зависимости (в реальных проектах это делает Hilt/Koin)
-        val interactor = App.instance.interactor
+        // Dagger заполнит viewModelFactory, предварительно собрав для неё Interactor
+        App.instance.dagger.inject(this)
 
-        // Инициализируем ViewModel через фабрику
-        val factory = ViewModelFactory(interactor)
-        viewModel = ViewModelProvider(this, factory)[WatchLaterViewModel::class.java]
+        // Передаем внедренную фабрику напрямую в ViewModelProvider
+        viewModel = ViewModelProvider(this, viewModelFactory)[WatchLaterViewModel::class.java]
     }
 
     override fun onCreateView(

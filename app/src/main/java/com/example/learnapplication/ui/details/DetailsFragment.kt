@@ -6,29 +6,40 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
-import androidx.fragment.app.viewModels
 import androidx.lifecycle.ViewModelProvider
 import com.bumptech.glide.Glide
 import com.example.learnapplication.App
 import com.example.learnapplication.domain.Film
 import com.example.learnapplication.R
 import com.example.learnapplication.data.ApiConstants
-import com.example.learnapplication.data.MainRepository
 import com.example.learnapplication.databinding.FragmentDetailsBinding
 import com.example.learnapplication.domain.Interactor
 import com.example.learnapplication.ui.ViewModelFactory
-import com.example.learnapplication.ui.favorites.FavoritesViewModel
 import com.google.android.material.snackbar.Snackbar
+import javax.inject.Inject
 
 class DetailsFragment : Fragment() {
     private var _binding: FragmentDetailsBinding? = null
     private val binding get() = _binding!!
 
-    // Используем делегат viewModels и передаем нашу фабрику
-    // Внимание: для работы viewModels() нужна зависимость:
-    // implementation "androidx.fragment:fragment-ktx:1.6.2"
+    // Внедряем и фабрику для ViewModel, и сам Interactor (он нужен в setFilmsDetails)
+    @Inject
+    lateinit var viewModelFactory: ViewModelFactory
+
+    @Inject
+    lateinit var interactor: Interactor
+
     private lateinit var viewModel: DetailsViewModel
-    val interactor = App.instance.interactor
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+
+        // Заполняем все @Inject-поля фрагмента
+        App.instance.dagger.inject(this)
+
+        // Инициализируем ViewModel с помощью внедренной фабрики
+        viewModel = ViewModelProvider(this, viewModelFactory)[DetailsViewModel::class.java]
+    }
 
 
     override fun onCreateView(
@@ -41,12 +52,6 @@ class DetailsFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        // Инициализируем зависимости (в реальных проектах это делает Hilt/Koin)
-        val interactor = App.instance.interactor
-        // Получаем ViewModel через фабрику (она должна быть доступна через activity или передана)
-        // Предположим, фабрика создается в Activity и доступна здесь
-        val factory = ViewModelFactory(interactor)
-        viewModel = ViewModelProvider(this, factory)[DetailsViewModel::class.java]
 
         setupObservers()
         setupListeners()

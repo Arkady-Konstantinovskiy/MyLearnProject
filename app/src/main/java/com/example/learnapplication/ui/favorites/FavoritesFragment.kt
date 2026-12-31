@@ -18,14 +18,16 @@ import com.example.learnapplication.ui.MainActivity
 import com.example.learnapplication.R
 import com.example.learnapplication.ui.rv_adapters.TopSpacingItemDecoration
 import com.example.learnapplication.databinding.FragmentFavoritesBinding
-import com.example.learnapplication.domain.Interactor
-import com.example.learnapplication.data.MainRepository
 import androidx.lifecycle.ViewModelProvider
 import com.example.learnapplication.App
 import com.example.learnapplication.ui.ViewModelFactory
+import javax.inject.Inject
 
 
 class FavoritesFragment : Fragment() {
+
+    @Inject
+    lateinit var viewModelFactory: ViewModelFactory
     private var _binding: FragmentFavoritesBinding? = null
     private val binding get() = _binding!!
     private lateinit var viewModel: FavoritesViewModel
@@ -34,12 +36,11 @@ class FavoritesFragment : Fragment() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        // Инициализируем зависимости (в реальных проектах это делает Hilt/Koin)
-        val interactor = App.instance.interactor
+        // Dagger заполнит viewModelFactory, предварительно собрав для неё Interactor
+        App.instance.dagger.inject(this)
 
-        // Инициализируем ViewModel через фабрику
-        val factory = ViewModelFactory(interactor)
-        viewModel = ViewModelProvider(this, factory)[FavoritesViewModel::class.java]
+        // Инициализируем ViewModel с помощью внедренной фабрик
+        viewModel = ViewModelProvider(this, viewModelFactory)[FavoritesViewModel::class.java]
     }
     override fun onCreateView(
         inflater: LayoutInflater,

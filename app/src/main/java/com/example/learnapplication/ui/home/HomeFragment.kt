@@ -29,9 +29,12 @@ import com.example.learnapplication.domain.Interactor
 import com.example.learnapplication.ui.ViewModelFactory
 import androidx.lifecycle.ViewModelProvider
 import com.example.learnapplication.App
+import javax.inject.Inject
 
 class HomeFragment : Fragment() {
 
+    @Inject
+    lateinit var viewModelFactory: ViewModelFactory
     private var _binding: FragmentHomeBinding? = null
     private val binding get() = _binding!!
     private lateinit var viewModel: HomeViewModel
@@ -40,13 +43,11 @@ class HomeFragment : Fragment() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        // Инициализируем зависимости (в реальных проектах это делает Hilt/Koin)
-//        val repo = MainRepository.instance
-        val interactor = App.instance.interactor
+        // Dagger заполнит viewModelFactory, предварительно собрав для неё Interactor
+        App.instance.dagger.inject(this)
 
-        // Инициализируем ViewModel через фабрику
-        val factory = ViewModelFactory(interactor)
-        viewModel = ViewModelProvider(this, factory)[HomeViewModel::class.java]
+        // Инициализируем ViewModel с помощью внедренной фабрик
+        viewModel = ViewModelProvider(this, viewModelFactory)[HomeViewModel::class.java]
     }
 
     override fun onCreateView(
