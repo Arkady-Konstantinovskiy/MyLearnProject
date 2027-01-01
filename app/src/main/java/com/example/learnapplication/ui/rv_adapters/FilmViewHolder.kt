@@ -2,9 +2,12 @@ package com.example.learnapplication.ui.rv_adapters
 
 import android.view.View
 import androidx.recyclerview.widget.RecyclerView
+import com.bumptech.glide.Glide
 import com.example.learnapplication.domain.Film
 import com.example.learnapplication.R
+import com.example.learnapplication.data.ApiConstants
 import com.example.learnapplication.databinding.FilmItemBinding
+import kotlin.text.toInt
 
 //вариант с отрисовкой в FilmViewHolder, получаем от RececlerAdapter только слушатель
 class FilmViewHolder (itemView: View,
@@ -25,11 +28,17 @@ class FilmViewHolder (itemView: View,
         //Устанавливаем заголовок
         title.text = film.title
         //Устанавливаем постер
-        poster.setImageResource(film.poster)
+        Glide.with(itemView)
+            //Загружаем сам ресурс
+            .load(ApiConstants.IMAGES_URL + "w342" + film.poster)
+            //Центруем изображение
+            .centerCrop()
+            //Указываем ImageView, куда будем загружать изображение
+            .into(poster)
         //Устанавливаем описание
         description.text = film.description
         //Устанавливаем рейтинг
-        ratingDonutView.setProgress(film.rating)
+        ratingDonutView.setProgress((film.rating * 10).toInt())
 
         val favoriteIcon = if (film.favorite) R.drawable.ic_round_favorite else R.drawable.ic_round_unfavorite
         rvBtnFavorite.setIconResource(favoriteIcon)

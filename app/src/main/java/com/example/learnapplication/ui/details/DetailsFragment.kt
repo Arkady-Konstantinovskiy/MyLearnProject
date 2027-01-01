@@ -8,8 +8,11 @@ import android.view.ViewGroup
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.ViewModelProvider
+import com.bumptech.glide.Glide
+import com.example.learnapplication.App
 import com.example.learnapplication.domain.Film
 import com.example.learnapplication.R
+import com.example.learnapplication.data.ApiConstants
 import com.example.learnapplication.data.MainRepository
 import com.example.learnapplication.databinding.FragmentDetailsBinding
 import com.example.learnapplication.domain.Interactor
@@ -25,8 +28,7 @@ class DetailsFragment : Fragment() {
     // Внимание: для работы viewModels() нужна зависимость:
     // implementation "androidx.fragment:fragment-ktx:1.6.2"
     private lateinit var viewModel: DetailsViewModel
-    val repo = MainRepository.instance
-    val interactor = Interactor(repo)
+    val interactor = App.instance.interactor
 
 
     override fun onCreateView(
@@ -40,8 +42,7 @@ class DetailsFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         // Инициализируем зависимости (в реальных проектах это делает Hilt/Koin)
-        val repo = MainRepository.instance
-        val interactor = Interactor(repo)
+        val interactor = App.instance.interactor
         // Получаем ViewModel через фабрику (она должна быть доступна через activity или передана)
         // Предположим, фабрика создается в Activity и доступна здесь
         val factory = ViewModelFactory(interactor)
@@ -96,7 +97,10 @@ class DetailsFragment : Fragment() {
 
         // Обновляем UI
         binding.detailsToolbar.title = freshFilm.title
-        binding.detailsPoster.setImageResource(freshFilm.poster)
+        Glide.with(this)
+            .load(ApiConstants.IMAGES_URL + "w780" + freshFilm.poster)
+            .centerCrop()
+            .into(binding.detailsPoster)
         binding.detailsDescription.text = freshFilm.description
     }
 

@@ -56,13 +56,13 @@ class FilmListRecyclerAdapter(private val clickListener: OnItemClickListener) : 
         // 4. Вычисляем разницу между старым и новым списком
         val diffResult = DiffUtil.calculateDiff(diffCallback)
 
-        // 5. Сообщаем адаптеру, какие именно элементы изменились, добавились или удалились.
-        // 'this' — это текущий экземпляр адаптера.
-        diffResult.dispatchUpdatesTo(this)
-
-        // 6. Обновляем наш основной источник данных
+        // 5. Обновляем наш основной источник данных
         items.clear()
         items.addAll(listToUpdate)
+
+        // 6. Сообщаем адаптеру, какие именно элементы изменились, добавились или удалились.
+        // 'this' — это текущий экземпляр адаптера.
+        diffResult.dispatchUpdatesTo(this)
     }
 
     //Интерфейс для обработки кликов
