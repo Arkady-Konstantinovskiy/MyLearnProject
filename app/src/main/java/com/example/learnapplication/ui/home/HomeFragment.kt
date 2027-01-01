@@ -13,7 +13,7 @@ import com.example.learnapplication.domain.Film
 import androidx.navigation.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.learnapplication.ui.rv_adapters.FilmListRecyclerAdapter
-import com.example.learnapplication.MainActivity
+import com.example.learnapplication.ui.MainActivity
 import com.example.learnapplication.R
 import com.example.learnapplication.ui.rv_adapters.TopSpacingItemDecoration
 import com.example.learnapplication.databinding.FragmentHomeBinding
@@ -28,6 +28,7 @@ import com.example.learnapplication.data.MainRepository
 import com.example.learnapplication.domain.Interactor
 import com.example.learnapplication.ui.ViewModelFactory
 import androidx.lifecycle.ViewModelProvider
+import com.example.learnapplication.App
 
 class HomeFragment : Fragment() {
 
@@ -40,8 +41,8 @@ class HomeFragment : Fragment() {
         super.onCreate(savedInstanceState)
 
         // Инициализируем зависимости (в реальных проектах это делает Hilt/Koin)
-        val repo = MainRepository.instance
-        val interactor = Interactor(repo)
+//        val repo = MainRepository.instance
+        val interactor = App.instance.interactor
 
         // Инициализируем ViewModel через фабрику
         val factory = ViewModelFactory(interactor)
@@ -147,6 +148,9 @@ class HomeFragment : Fragment() {
                         viewModel.toggleWatchLater(film) // Просто просим ViewModel изменить данные
                     }
                 })
+
+            val linearLayoutManager = LinearLayoutManager(requireContext())
+
             binding.mainRecycler.apply {
             //Присваиваем адаптер
             adapter = filmsAdapter
@@ -155,6 +159,25 @@ class HomeFragment : Fragment() {
             //Применяем декоратор для отступов
             val decorator = TopSpacingItemDecoration(12)
             addItemDecoration(decorator)
+
+                // Добавляем слушатель прокрутки для пагинации
+                addOnScrollListener(object : RecyclerView.OnScrollListener() {
+                    override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
+                        super.onScrolled(recyclerView, dx, dy)
+
+                        // Реагируем только на прокрутку вниз (dy > 0)
+                        if (dy > 0) {
+                            val visibleItemCount = linearLayoutManager.childCount
+                            val totalItemCount = linearLayoutManager.itemCount
+                            val pastVisibleItems = linearLayoutManager.findFirstVisibleItemPosition()
+
+                            // Если до конца списка осталось 4 или меньше элементов — грузим следующую страницу
+                            if ((visibleItemCount + pastVisibleItems) >= totalItemCount - 4) {
+                                viewModel.loadNextPage()
+                            }
+                        }
+                    }
+                })
             }
         // ПОДПИСКА: Как только во ViewModel изменятся данные, список обновится сам
         viewModel.selected.observe(viewLifecycleOwner) { list ->
@@ -162,6 +185,7 @@ class HomeFragment : Fragment() {
         }
     }
 
+    // При обновление ViewModel загружаем/обновляем текущие фильмы
     override fun onResume() {
         super.onResume()
         viewModel.refreshList()

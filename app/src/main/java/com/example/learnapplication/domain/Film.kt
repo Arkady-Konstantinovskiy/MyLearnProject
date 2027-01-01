@@ -6,9 +6,9 @@ import kotlinx.parcelize.Parcelize
 @Parcelize
 data class Film(
     val title: String,
-    val poster: Int,
+    val poster: String,
     val description: String,
-    val favorite: Boolean = true,
-    val watchLater: Boolean = true,
-    val rating: Int = (0..100).random()
+    val favorite: Boolean = false,
+    val watchLater: Boolean = false,
+    val rating: Double = 0.0
 ) : Parcelable
