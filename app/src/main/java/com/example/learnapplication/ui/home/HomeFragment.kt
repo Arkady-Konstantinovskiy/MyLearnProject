@@ -29,6 +29,8 @@ import com.example.learnapplication.domain.Interactor
 import com.example.learnapplication.ui.ViewModelFactory
 import androidx.lifecycle.ViewModelProvider
 import com.example.learnapplication.App
+import android.view.ContextThemeWrapper
+import androidx.appcompat.widget.PopupMenu
 import javax.inject.Inject
 
 class HomeFragment : Fragment() {
@@ -39,6 +41,9 @@ class HomeFragment : Fragment() {
     private val binding get() = _binding!!
     private lateinit var viewModel: HomeViewModel
     private lateinit var filmsAdapter: FilmListRecyclerAdapter
+    private var shouldScrollToTop = false
+    private var isHomeAnimated = false
+
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -64,19 +69,9 @@ class HomeFragment : Fragment() {
 
         initRecyckler()
         setupSearch() // Вызываем метод настройки поиска
+        setupFilterButton()
         initMenuBtn()
-        // Гарантируем, что перед анимацией элементы точно скрыты
-        // Это предотвратит "прыжок" анимации при возвращение на экран
-        binding.topHolder.visibility = View.GONE
-        binding.mainRecycler.visibility = View.GONE
-        // Ждем, пока макет измерится перед первым кадром
-        view.doOnPreDraw {
-            startHomeAnimation(binding.mainRecycler.rootView as ViewGroup,
-                                binding.mainRecycler,
-                                binding.topHolder)
-        }
-
-
+        isHomeAnimated = false
 
     }
 
@@ -128,6 +123,83 @@ class HomeFragment : Fragment() {
             }
         }
     }
+
+    // В onViewCreated() вызовите setupFilterButton() и подпишитесь на текст кнопки:
+    private fun setupFilterButton() {
+        // 1. Подписываемся на изменение текста кнопки (при старте будет "Фильтр")
+        viewModel.filterButtonText.observe(viewLifecycleOwner) { title ->
+            binding.filterButton.text = title
+        }
+
+        // 2. Открываем выпадающий список по клику на кнопку
+        binding.filterButton.setOnClickListener { buttonView ->
+            showFilterPopup(buttonView)
+        }
+    }
+
+    private fun showFilterPopup(anchor: View) {
+        // Оборачиваем контекст в кастомную тему для всплывающего окна
+        val wrapper = ContextThemeWrapper(requireContext(), R.style.CustomPopupMenu)
+        val popup = PopupMenu(wrapper, anchor)
+        popup.menuInflater.inflate(R.menu.filter_menu, popup.menu)
+
+        // Узнаем, какая категория сейчас активна в SharedPreferences
+        val currentCategory = viewModel.getCurrentCategory()
+
+        // Проходимся по всем пунктам меню и выделяем активный цветом и жирным шрифтом
+        for (i in 0 until popup.menu.size()) {
+            val menuItem = popup.menu.getItem(i)
+            val itemCategory = mapMenuIdToCategory(menuItem.itemId)
+
+            if (itemCategory == currentCategory) {
+                val spannable = android.text.SpannableString(menuItem.title)
+                // Берем акцентный цвет из темы Material 3
+                val highlightColor = com.google.android.material.color.MaterialColors.getColor(
+                    anchor,
+                    com.google.android.material.R.attr.colorPrimary
+                )
+                spannable.setSpan(
+                    android.text.style.ForegroundColorSpan(highlightColor),
+                    0,
+                    spannable.length,
+                    0
+                )
+                spannable.setSpan(
+                    android.text.style.StyleSpan(android.graphics.Typeface.BOLD),
+                    0,
+                    spannable.length,
+                    0
+                )
+                menuItem.title = spannable
+            }
+        }
+
+        // Обрабатываем выбор пункта
+        popup.setOnMenuItemClickListener { item ->
+            val category = mapMenuIdToCategory(item.itemId) ?: return@setOnMenuItemClickListener false
+            //Ставим флаг прокрутки списка, чтобы после перерисовки списка DiffUtil не закинул позицию в списке в случайное место
+            shouldScrollToTop = true
+            // Передаем и ключ для API ("top_rated"), и чистое название для кнопки ("Высокий рейтинг")
+            viewModel.setCategory(category, item.title.toString())
+            // Опционально: очищаем строку поиска и скроллим список наверх
+            binding.searchEditTextHome.text?.clear()
+            binding.mainRecycler.scrollToPosition(0)
+            true
+        }
+
+        popup.show()
+    }
+
+    private fun mapMenuIdToCategory(itemId: Int): String? {
+        return when (itemId) {
+            R.id.category_popular -> "popular"
+            R.id.category_top_rated -> "top_rated"
+            R.id.category_upcoming -> "upcoming"
+            R.id.category_now_playing -> "now_playing"
+            else -> null
+        }
+    }
+
 
     private fun initRecyckler() {
             filmsAdapter =
@@ -183,6 +255,50 @@ class HomeFragment : Fragment() {
         // ПОДПИСКА: Как только во ViewModel изменятся данные, список обновится сам
         viewModel.selected.observe(viewLifecycleOwner) { list ->
             filmsAdapter.updateList(list)
+
+            if (shouldScrollToTop) {
+                binding.mainRecycler.scrollToPosition(0)
+                shouldScrollToTop = false
+            }
+
+            //Лечим прыжки анимации
+            //p.s: лучше не анимировать элементы интерфейса без функциональной целесообразности 
+            if (list.isNotEmpty() && !isHomeAnimated) {
+                isHomeAnimated = true
+
+                if (isFirstColdStart) {
+                    // Холодный старт: показываем сразу без анимации
+                    isFirstColdStart = false
+                    filmsAdapter.updateList(list)
+                    binding.topHolder.visibility = View.VISIBLE
+                    binding.mainRecycler.visibility = View.VISIBLE
+                } else {
+                    // Повторные открытия (переключение вкладок, возврат назад, смена темы): плавная анимация
+                    val defaultAnimator = binding.mainRecycler.itemAnimator
+                    binding.mainRecycler.itemAnimator = null
+
+                    filmsAdapter.updateList(list)
+
+                    binding.topHolder.visibility = View.INVISIBLE
+                    binding.mainRecycler.visibility = View.INVISIBLE
+
+                    binding.root.post {
+                        if (_binding == null) return@post
+                        binding.topHolder.visibility = View.GONE
+                        binding.mainRecycler.visibility = View.GONE
+
+                        startHomeAnimation(
+                            binding.root as ViewGroup,
+                            binding.mainRecycler,
+                            binding.topHolder
+                        )
+
+                        binding.mainRecycler.itemAnimator = defaultAnimator
+                    }
+                }
+            } else {
+                filmsAdapter.updateList(list)
+            }
         }
     }
 
@@ -220,6 +336,10 @@ class HomeFragment : Fragment() {
 
         binding.topHolder.visibility = View.VISIBLE
         binding.mainRecycler.visibility = View.VISIBLE
+    }
+
+    companion object {
+        private var isFirstColdStart = true
     }
 
 }

@@ -4,13 +4,18 @@ import com.example.learnapplication.API
 import com.example.learnapplication.data.MainRepository
 import com.example.learnapplication.data.TmdbApi
 import com.example.learnapplication.data.entity.TmdbResults
+import com.example.learnapplication.data.preferenes.PreferenceProvider
 import com.example.learnapplication.ui.home.HomeViewModel
 import com.example.learnapplication.utils.Converter
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
 
-class Interactor(private val repo: MainRepository, private val retrofitService: TmdbApi) {
+class Interactor(
+    private val repo: MainRepository,
+    private val retrofitService: TmdbApi,
+    private val preferences: PreferenceProvider
+) {
 
     // Кэш фильмов, загруженных с сервера (источник данных для HomeFragment)
     private val networkFilmsCache = mutableListOf<Film>()
@@ -73,7 +78,10 @@ class Interactor(private val repo: MainRepository, private val retrofitService: 
     }
 
     fun getFilmsFromApi(page: Int, callback: HomeViewModel.ApiCallback) {
-        retrofitService.getFilms(API.KEY, "ru-RU", page).enqueue(object : Callback<TmdbResults> {
+        // Берем сохраненную категорию из SharedPreferences (например, "popular", "top_rated" и т.д.)
+        val category = getDefaultCategoryFromPreferences()
+
+        retrofitService.getFilms(category, API.KEY, "ru-RU", page).enqueue(object : Callback<TmdbResults> {
             override fun onResponse(call: Call<TmdbResults>, response: Response<TmdbResults>) {
                 val apiFilms = Converter.convertApiListToDTOList(response.body()?.tmdbFilms)
 
@@ -96,6 +104,15 @@ class Interactor(private val repo: MainRepository, private val retrofitService: 
                 callback.onFailure()
             }
         })
+    }
+
+    // Методы для работы с выбранной сортировкой фильмов из ViewModel
+    fun saveDefaultCategoryToPreferences(category: String) {
+        preferences.saveDefaultCategory(category)
+    }
+
+    fun getDefaultCategoryFromPreferences(): String {
+        return preferences.getDefaultCategory()
     }
 
     private fun syncWithDatabase(films: List<Film>): List<Film> {

@@ -66,6 +66,26 @@ class HomeViewModel(private val interactor: Interactor) : ViewModel() {
         _selected.postValue(filtered)
     }
 
+    // Текст на кнопке фильтра (живет, пока жива ViewModel / приложение)
+    private val _filterButtonText = MutableLiveData("Фильтр")
+    val filterButtonText: LiveData<String> get() = _filterButtonText
+
+    // Вспомогательный метод, чтобы узнать текущую активную категорию для подсветки в меню
+    fun getCurrentCategory(): String = interactor.getDefaultCategoryFromPreferences()
+
+    fun setCategory(category: String, displayTitle: String) {
+        // 1. Обновляем текст на кнопке (сохранится до закрытия приложения и при повороте экрана)
+        _filterButtonText.value = displayTitle
+
+        // 2. Если категория не менялась — повторный запрос в сеть не делаем
+        if (interactor.getDefaultCategoryFromPreferences() == category) return
+
+        // 3. Сохраняем выбор в SharedPreferences и грузим 1-ю страницу с сервера
+        interactor.saveDefaultCategoryToPreferences(category)
+        lastQuery = ""
+        refreshList(forceNetwork = true)
+    }
+
     fun toggleFavorite(film: Film) {
         interactor.toggleHomeFavorite(film)
         // Забираем обновленный список из единого источника и применяем текущий фильтр поиска

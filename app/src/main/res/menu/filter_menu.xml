@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/category_popular"
+        android:title="Популярные" />
+    <item
+        android:id="@+id/category_top_rated"
+        android:title="По рейтингу" />
+    <item
+        android:id="@+id/category_upcoming"
+        android:title="Скоро в кино" />
+    <item
+        android:id="@+id/category_now_playing"
+        android:title="Сейчас в кино" />
+
+</menu>
